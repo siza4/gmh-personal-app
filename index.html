@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>GOLD MICRO HUNTER</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#080e19;--panel:#111c2d;--panel2:#17243a;--line:#263750;--text:#eef4ff;--muted:#91a3bc;--green:#28d69a;--red:#ff647c;--gold:#f3bd52;--blue:#67a9ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1423,#070b13 70%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 18px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0b1220ee;backdrop-filter:blur(12px);z-index:2}
+.brand{font-size:13px;letter-spacing:2px;color:var(--gold);font-weight:800}.subtitle{color:var(--muted);font-size:12px;margin-top:5px}
+main{max-width:720px;margin:auto;padding:16px;display:grid;gap:14px}
+.card{background:linear-gradient(145deg,var(--panel),#0e1726);border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 8px 25px #0003}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.label{font-size:12px;color:var(--muted)}.price{font-size:34px;font-weight:750;letter-spacing:-1px;margin:8px 0}.pill{font-size:11px;border:1px solid var(--line);padding:6px 9px;border-radius:20px;color:var(--muted)}
+.status{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px}.status.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--panel2);padding:12px;border-radius:12px}.metric strong{display:block;font-size:19px;margin-top:5px}
+button,select,input{font:inherit}button{border:0;border-radius:12px;padding:13px 15px;font-weight:700;background:var(--gold);color:#172033;width:100%}button.secondary{background:#263750;color:var(--text);border:1px solid #3a506e}button:disabled{opacity:.45}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:12px}
+label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}
+input,select{width:100%;background:#091321;border:1px solid var(--line);color:var(--text);padding:11px;border-radius:9px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.warning{border-left:3px solid var(--gold);padding-left:11px}
+.log{font:12px ui-monospace,monospace;white-space:pre-wrap;color:#b9c8dd;max-height:150px;overflow:auto;background:#08111d;padding:10px;border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 15px 24px}
+@media(max-width:380px){.price{font-size:28px}.fields{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">GOLD MICRO HUNTER</div>
+ <div class="subtitle">PERSONAL EDITION · DERIV API · BUILD 0.1</div>
+</header>
+<main>
+ <section class="card">
+  <div class="row"><div><div class="label">MARKET FEED</div><div style="margin-top:7px"><span id="dot" class="status"></span><span id="connection">Disconnected</span></div></div><span class="pill" id="mode">DEMO PREVIEW · NO TRADING</span></div>
+  <div class="price" id="price">—</div>
+  <div class="row"><span class="label" id="symbolLabel">1HZ75V</span><span class="label" id="tickTime">Waiting for tick…</span></div>
+ </section>
+ <section class="grid">
+  <div class="metric"><div class="label">LAST MOVE</div><strong id="move">—</strong></div>
+  <div class="metric"><div class="label">TICKS RECEIVED</div><strong id="ticks">0</strong></div>
+ </section>
+ <section class="card">
+  <div class="row"><strong>Market connection</strong><span class="pill">PUBLIC DATA</span></div>
+  <div class="fields">
+   <div><label for="appId">Deriv App ID</label><input id="appId" inputmode="numeric" placeholder="Your App ID"></div>
+   <div><label for="symbol">Synthetic index</label><select id="symbol"><option>1HZ75V</option><option>1HZ100V</option><option>1HZ50V</option><option>R_75</option><option>R_100</option></select></div>
+  </div>
+  <div class="controls" style="margin-top:12px"><button id="connect">Connect feed</button><button class="secondary" id="disconnect" disabled>Disconnect</button></div>
+  <p class="note">This connection reads public prices only. It does not access your account, place trades or require an API token.</p>
+ </section>
+ <section class="card">
+  <div class="row"><strong>Strategy parameters</strong><span class="pill">VIDEO RECONSTRUCTION</span></div>
+  <div class="fields">
+   <div><label for="delta">Delta × spread</label><input id="delta" type="number" step="0.1" value="0.5"></div>
+   <div><label for="theta">Theta × spread</label><input id="theta" type="number" step="0.1" value="7"></div>
+   <div><label for="stop">Initial stop × spread</label><input id="stop" type="number" step="0.1" value="10"></div>
+   <div><label for="cost">Trailing activation × spread</label><input id="cost" type="number" step="0.1" value="4"></div>
+   <div><label for="trail">Maximum trailing × spread</label><input id="trail" type="number" step="0.1" value="7.5"></div>
+   <div><label for="spreadPeriod">Spread averaging ticks</label><input id="spreadPeriod" type="number" step="1" value="30"></div>
+   <div><label for="maxPositions">Maximum concurrent contracts</label><input id="maxPositions" type="number" min="1" max="5" value="5"></div>
+   <div><label for="risk">Risk budget (%)</label><input id="risk" type="number" min="0.1" max="2" step="0.1" value="2"></div>
+  </div>
+  <button class="secondary" id="save" style="margin-top:12px">Save settings on this phone</button>
+  <p class="note">Settings are saved locally in this browser. Spread is not yet measured or supplied by the price feed; do not treat these values as verified live execution parameters.</p>
+ </section>
+ <section class="card">
+  <div class="row"><strong>Bot controls</strong><span class="pill" id="botState">ENGINE DISABLED</span></div>
+  <div class="controls" style="margin-top:12px">
+   <button id="arm" disabled>Enable signal monitor</button>
+   <button class="secondary" id="pause" disabled>Pause monitor</button>
+  </div>
+  <p class="note warning">Trading is deliberately disabled in this build. The next development step is to validate Deriv contract types, quote/proposal fields and exit behaviour in demo before enabling any purchase requests.</p>
+ </section>
+ <section class="card">
+  <strong>Activity log</strong>
+  <div class="log" id="log" style="margin-top:10px">GMH Personal Edition loaded.\nNo account authenticated. No trades can be placed.</div>
+ </section>
+</main>
+<footer>GOLD MICRO HUNTER · Personal prototype · Keep this page open during feed tests</footer>
+<script>
+const $=id=>document.getElementById(id);
+let ws=null, tickCount=0, previous=null, monitor=false;
+function log(s){const el=$('log');el.textContent=(new Date().toLocaleTimeString()+'  '+s+'\n'+el.textContent).slice(0,3500)}
+function setConnection(on,msg){$('dot').classList.toggle('on',on);$('connection').textContent=msg;$('connect').disabled=on;$('disconnect').disabled=!on;$('arm').disabled=!on}
+function connect(){
+ const appId=$('appId').value.trim(), symbol=$('symbol').value;
+ if(!/^\d+$/.test(appId)){log('Enter your numeric Deriv App ID first.');return}
+ if(ws){ws.close()}
+ const url=`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`;
+ ws=new WebSocket(url);
+ ws.onopen=()=>{setConnection(true,'Connected · waiting for prices');$('symbolLabel').textContent=symbol;ws.send(JSON.stringify({ticks:symbol,subscribe:1,req_id:1}));log('Public market feed connected for '+symbol)};
+ ws.onmessage=e=>{
+  const d=JSON.parse(e.data);
+  if(d.error){log('API error: '+d.error.message);return}
+  if(d.tick){const p=Number(d.tick.quote);tickCount++;$('price').textContent=p.toFixed(d.tick.pip_size??2);$('ticks').textContent=tickCount.toLocaleString();$('tickTime').textContent=new Date(d.tick.epoch*1000).toLocaleTimeString();if(previous!==null){const ch=p-previous;$('move').textContent=(ch>0?'+':'')+ch.toFixed(d.tick.pip_size??2);$('move').style.color=ch>=0?'var(--green)':'var(--red)'}previous=p;}
+ };
+ ws.onerror=()=>{log('WebSocket error. Check App ID and internet connection.');setConnection(false,'Connection error')};
+ ws.onclose=()=>{setConnection(false,'Disconnected');log('Market feed disconnected')};
+}
+function disconnect(){monitor=false;$('botState').textContent='ENGINE DISABLED';if(ws)ws.close();ws=null;setConnection(false,'Disconnected')}
+$('connect').onclick=connect;$('disconnect').onclick=disconnect;
+$('symbol').onchange=()=>{if(ws&&ws.readyState===1){disconnect();connect()}};
+$('save').onclick=()=>{const keys=['delta','theta','stop','cost','trail','spreadPeriod','maxPositions','risk'];const v={};keys.forEach(k=>v[k]=$(k).value);localStorage.setItem('gmh_settings',JSON.stringify(v));log('Strategy settings saved locally.')};
+try{const v=JSON.parse(localStorage.getItem('gmh_settings')||'{}');Object.keys(v).forEach(k=>{if($(k))$(k).value=v[k]})}catch(e){}
+$('arm').onclick=()=>{monitor=true;$('botState').textContent='SIGNAL MONITOR ON';$('pause').disabled=false;$('arm').disabled=true;log('Signal monitor enabled. No orders will be placed in build 0.1.')};
+$('pause').onclick=()=>{monitor=false;$('botState').textContent='MONITOR PAUSED';$('pause').disabled=true;$('arm').disabled=false;log('Signal monitor paused.')};
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){navigator.serviceWorker.register('./sw.js').catch(e=>log('Offline install helper unavailable: '+e.message))}
+</script>
+</body>
+</html>
