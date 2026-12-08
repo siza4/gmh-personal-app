@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -64,10 +63,7 @@ color:#b9c8dd;max-height:180px;overflow:auto;
 background:#08111d;padding:10px;border-radius:10px
 }
 footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 15px 24px}
-@media(max-width:380px){
-.price{font-size:28px}
-.fields{grid-template-columns:1fr 1fr}
-}
+@media(max-width:380px){.price{font-size:28px}}
 </style>
 </head>
 
@@ -75,7 +71,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 15px 24px
 
 <header>
 <div class="brand">GOLD MICRO HUNTER</div>
-<div class="subtitle">PERSONAL EDITION · DERIV API · BUILD 0.2</div>
+<div class="subtitle">PERSONAL EDITION · DERIV API · BUILD 0.3</div>
 </header>
 
 <main>
@@ -93,7 +89,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 15px 24px
 </div>
 
 <div class="price" id="price">—</div>
-
 <div class="row">
 <span class="label" id="symbolLabel">1HZ75V</span>
 <span class="label" id="tickTime">Waiting for tick…</span>
@@ -105,7 +100,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 15px 24px
 <div class="label">LAST MOVE</div>
 <strong id="move">—</strong>
 </div>
-
 <div class="metric">
 <div class="label">TICKS RECEIVED</div>
 <strong id="ticks">0</strong>
@@ -121,8 +115,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 15px 24px
 <div class="fields">
 <div>
 <label for="appId">Deriv App ID</label>
-<input id="appId" type="text" autocomplete="off"
-placeholder="Your Deriv App ID">
+<input id="appId" type="text"
+inputmode="text" autocomplete="off"
+autocapitalize="none" spellcheck="false"
+placeholder="Enter Deriv App ID">
 </div>
 
 <div>
@@ -143,37 +139,25 @@ placeholder="Your Deriv App ID">
 </div>
 
 <p class="note">
-This connection reads public prices only.
-It does not access your account, place trades or require an API token.
+Public market data only. No account access, API token or trading orders.
 </p>
 </section>
 
 <section class="card">
-<div class="row">
 <strong>Strategy parameters</strong>
-<span class="pill">VIDEO RECONSTRUCTION</span>
-</div>
-
 <div class="fields">
 <div><label for="delta">Delta × spread</label><input id="delta" type="number" step="0.1" value="0.5"></div>
 <div><label for="theta">Theta × spread</label><input id="theta" type="number" step="0.1" value="7"></div>
 <div><label for="stop">Initial stop × spread</label><input id="stop" type="number" step="0.1" value="10"></div>
 <div><label for="cost">Trailing activation × spread</label><input id="cost" type="number" step="0.1" value="4"></div>
 <div><label for="trail">Maximum trailing × spread</label><input id="trail" type="number" step="0.1" value="7.5"></div>
-<div><label for="spreadPeriod">Spread averaging ticks</label><input id="spreadPeriod" type="number" step="1" value="30"></div>
+<div><label for="spreadPeriod">Spread averaging ticks</label><input id="spreadPeriod" type="number" value="30"></div>
 <div><label for="maxPositions">Maximum concurrent contracts</label><input id="maxPositions" type="number" min="1" max="5" value="5"></div>
 <div><label for="risk">Risk budget (%)</label><input id="risk" type="number" min="0.1" max="2" step="0.1" value="2"></div>
 </div>
 
-<button class="secondary" id="save" style="margin-top:12px">
-Save settings on this phone
-</button>
-
-<p class="note">
-Settings are saved locally in this browser.
-Spread is not yet measured or supplied by the price feed.
-These are not verified live execution parameters.
-</p>
+<button class="secondary" id="save" style="margin-top:12px">Save settings on this phone</button>
+<p class="note">Settings saved locally. Spread measurement and execution costs are not yet implemented.</p>
 </section>
 
 <section class="card">
@@ -181,311 +165,236 @@ These are not verified live execution parameters.
 <strong>Bot controls</strong>
 <span class="pill" id="botState">ENGINE DISABLED</span>
 </div>
-
 <div class="controls" style="margin-top:12px">
 <button id="arm" disabled>Enable signal monitor</button>
 <button class="secondary" id="pause" disabled>Pause monitor</button>
 </div>
-
 <p class="note warning">
-Trading is deliberately disabled in this build.
-We must validate Deriv contract types, proposals and exit behaviour
-before enabling purchase requests.
+Trading remains disabled. Contract proposals, purchase requests and exit management must be tested before live trading.
 </p>
 </section>
 
 <section class="card">
 <strong>Activity log</strong>
 <div class="log" id="log" style="margin-top:10px">GMH Personal Edition loaded.
-No account authenticated. No trades can be placed.</div>
+Public feed only. No account authenticated.</div>
 </section>
 
 </main>
 
-<footer>
-GOLD MICRO HUNTER · Personal prototype · Keep this page open during feed tests
-</footer>
+<footer>GOLD MICRO HUNTER · Personal prototype · BUILD 0.3</footer>
 
 <script>
-
 const $ = id => document.getElementById(id);
 
 let ws = null;
 let tickCount = 0;
 let previous = null;
 let monitor = false;
+let requestId = 0;
+let feedRequestId = null;
 
 function log(message){
 const el = $('log');
 el.textContent =
-new Date().toLocaleTimeString() + '  ' + message +
-'\n' + el.textContent;
-
+new Date().toLocaleTimeString()+'  '+message+'\n'+el.textContent;
 el.textContent = el.textContent.slice(0,3500);
 }
 
 function setConnection(on,message){
 $('dot').classList.toggle('on',on);
-$('connection').textContent = message;
-$('connect').disabled = on;
-$('disconnect').disabled = !on;
-$('arm').disabled = !on;
+$('connection').textContent=message;
+$('connect').disabled=on;
+$('disconnect').disabled=!on;
+$('arm').disabled=!on;
 }
 
 function connect(){
 
-const appId = $('appId').value.trim();
-const symbol = $('symbol').value;
+const appId=$('appId').value.trim();
+const symbol=$('symbol').value;
 
-// CORRECTED: Accept alphanumeric Deriv App IDs.
+// Accept alphanumeric Deriv application IDs.
 if(!/^[A-Za-z0-9]+$/.test(appId)){
-log('Enter a valid alphanumeric Deriv App ID.');
+log('Invalid App ID. Enter your complete alphanumeric Deriv App ID.');
 return;
 }
 
-if(ws){
-ws.close();
-ws = null;
-}
+disconnect();
 
-try{
+tickCount=0;
+previous=null;
 
-tickCount = 0;
-previous = null;
-
-$('ticks').textContent = '0';
-$('price').textContent = '—';
-$('move').textContent = '—';
-$('tickTime').textContent = 'Connecting...';
+$('ticks').textContent='0';
+$('price').textContent='—';
+$('move').textContent='—';
+$('tickTime').textContent='Connecting...';
 
 localStorage.setItem('gmh_app_id',appId);
 
-const url =
-`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`;
+const url=`wss://ws.derivws.com/websockets/v3?app_id=${encodeURIComponent(appId)}`;
 
-const socket = new WebSocket(url);
-ws = socket;
+try{
+const socket=new WebSocket(url);
+ws=socket;
 
-socket.onopen = () => {
+socket.onopen=()=>{
+if(ws!==socket)return;
 
-if(ws !== socket) return;
+log('WebSocket opened. Waiting for Deriv API response.');
 
-setConnection(true,'Connected · waiting for prices');
-
-$('symbolLabel').textContent = symbol;
+feedRequestId=++requestId;
 
 socket.send(JSON.stringify({
 ticks:symbol,
 subscribe:1,
-req_id:1
+req_id:feedRequestId
 }));
-
-log('Connected. Subscribing to '+symbol+' prices.');
 };
 
-socket.onmessage = event => {
-
-if(ws !== socket) return;
+socket.onmessage=event=>{
+if(ws!==socket)return;
 
 try{
-
-const data = JSON.parse(event.data);
+const data=JSON.parse(event.data);
 
 if(data.error){
 log('Deriv API error: '+data.error.message);
+setConnection(false,'API error');
 return;
 }
 
-if(data.tick){
+if(data.msg_type==='tick' && data.tick){
 
-const price = Number(data.tick.quote);
+setConnection(true,'Connected · live prices');
 
-if(!Number.isFinite(price)) return;
+const price=Number(data.tick.quote);
+if(!Number.isFinite(price))return;
 
 tickCount++;
 
-const precision = Number.isInteger(data.tick.pip_size)
-? data.tick.pip_size : 2;
+const precision=Number.isInteger(data.tick.pip_size)
+?data.tick.pip_size:2;
 
-$('price').textContent = price.toFixed(precision);
-
-$('ticks').textContent = tickCount.toLocaleString();
-
-$('tickTime').textContent =
+$('price').textContent=price.toFixed(precision);
+$('ticks').textContent=tickCount.toLocaleString();
+$('tickTime').textContent=
 new Date(data.tick.epoch*1000).toLocaleTimeString();
 
-if(previous !== null){
-
-const change = price-previous;
-
-$('move').textContent =
+if(previous!==null){
+const change=price-previous;
+$('move').textContent=
 (change>0?'+':'')+change.toFixed(precision);
-
-$('move').style.color =
+$('move').style.color=
 change>=0?'var(--green)':'var(--red)';
-
 }
 
-previous = price;
+previous=price;
+
+if(tickCount===1){
+log('Live price feed confirmed for '+symbol+'.');
+}
 }
 
 }catch(error){
-
 log('Message processing error: '+error.message);
-
 }
-
 };
 
-socket.onerror = () => {
-
-if(ws !== socket) return;
-
-log('WebSocket error. Check internet connection and App ID.');
-
+socket.onerror=()=>{
+if(ws!==socket)return;
 setConnection(false,'Connection error');
-
+log('WebSocket error. Check internet and App ID registration.');
 };
 
-socket.onclose = event => {
-
-if(ws !== socket) return;
-
-ws = null;
-
+socket.onclose=event=>{
+if(ws!==socket)return;
+ws=null;
 setConnection(false,'Disconnected');
-
 log('Connection closed. Code: '+event.code);
-
 };
 
 }catch(error){
-
+ws=null;
 setConnection(false,'Connection failed');
-
 log('Connection error: '+error.message);
-
 }
-
 }
 
 function disconnect(){
 
-monitor = false;
+monitor=false;
 
-$('botState').textContent = 'ENGINE DISABLED';
+$('botState').textContent='ENGINE DISABLED';
+$('pause').disabled=true;
 
 if(ws){
-
-const socket = ws;
-ws = null;
+const socket=ws;
+ws=null;
 socket.close();
-
 }
 
 setConnection(false,'Disconnected');
-
-log('Feed disconnected by user.');
-
 }
 
-$('connect').onclick = connect;
+$('connect').onclick=connect;
+$('disconnect').onclick=disconnect;
 
-$('disconnect').onclick = disconnect;
-
-$('symbol').onchange = () => {
-
-if(ws && ws.readyState === WebSocket.OPEN){
-
+$('symbol').onchange=()=>{
+if(ws){
 disconnect();
 connect();
-
 }
-
 };
 
-$('save').onclick = () => {
-
-const keys = [
+$('save').onclick=()=>{
+const keys=[
 'delta','theta','stop','cost','trail',
 'spreadPeriod','maxPositions','risk'
 ];
 
-const values = {};
+const values={};
+keys.forEach(key=>values[key]=$(key).value);
 
-keys.forEach(key=>{
-values[key] = $(key).value;
-});
-
-localStorage.setItem(
-'gmh_settings',
-JSON.stringify(values)
-);
-
+localStorage.setItem('gmh_settings',JSON.stringify(values));
 log('Strategy settings saved locally.');
-
 };
 
 try{
-
-const saved = JSON.parse(
-localStorage.getItem('gmh_settings') || '{}'
-);
-
+const saved=JSON.parse(localStorage.getItem('gmh_settings')||'{}');
 Object.keys(saved).forEach(key=>{
-
-if($(key)) $(key).value = saved[key];
-
+if($(key))$(key).value=saved[key];
 });
 
-const savedAppId = localStorage.getItem('gmh_app_id');
-
-if(savedAppId){
-$('appId').value = savedAppId;
-}
+const savedAppId=localStorage.getItem('gmh_app_id');
+if(savedAppId)$('appId').value=savedAppId;
 
 }catch(error){
-
 log('Could not load saved settings.');
-
 }
 
-$('arm').onclick = () => {
+$('arm').onclick=()=>{
+if(!ws || ws.readyState!==WebSocket.OPEN)return;
 
-monitor = true;
-
-$('botState').textContent = 'SIGNAL MONITOR ON';
-
-$('pause').disabled = false;
-$('arm').disabled = true;
-
+monitor=true;
+$('botState').textContent='SIGNAL MONITOR ON';
+$('pause').disabled=false;
+$('arm').disabled=true;
 log('Signal monitor enabled. No orders will be placed.');
-
 };
 
-$('pause').onclick = () => {
-
-monitor = false;
-
-$('botState').textContent = 'MONITOR PAUSED';
-
-$('pause').disabled = true;
-$('arm').disabled = false;
-
+$('pause').onclick=()=>{
+monitor=false;
+$('botState').textContent='MONITOR PAUSED';
+$('pause').disabled=true;
+$('arm').disabled=false;
 log('Signal monitor paused.');
-
 };
 
-if('serviceWorker' in navigator &&
-location.protocol.startsWith('http')){
-
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 navigator.serviceWorker.register('./sw.js')
-.catch(error=>{
-log('Offline helper unavailable: '+error.message);
-});
-
+.catch(error=>log('Offline helper unavailable: '+error.message));
 }
-
 </script>
 
 </body>
